@@ -6,13 +6,19 @@ import java.util.Map;
 import java.util.Set;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
+import model.movement.MovementBehavior;
 
 /**
  * Parent class for every object in the game world (MODEL).
  *
  * Holds what ALL game objects share: a position, a speed, a facing direction,
- * and one image per direction. Each subclass (Type_A ... Type_D) decides only
- * how it behaves on its own, by implementing update().
+ * the directions it may move in, one image per direction, and a movement
+ * strategy. Each subclass (Type_A ... Type_D) just configures those in its
+ * constructor: its speed, allowed directions, art and default movement.
+ *
+ * Step 3 (Strategy pattern): HOW an object moves is not hard-coded here.
+ * It is a MovementBehavior object that can be swapped at runtime, which is
+ * how TAB hands user control from one object to the next.
  *
  * Note for later: this class holds Icons, which are a Swing type, so the model
  * depends on Swing a little. That matches the current UML. Moving images into
@@ -35,14 +41,22 @@ public abstract class GameObject {
     // The image currently shown.
     private Icon currentImage;
 
+    // The strategy this object uses right now, and the one it returns to
+    // when it stops being user-controlled.
+    private final MovementBehavior defaultMovement;
+    private MovementBehavior movement;
+
     protected GameObject(int x, int y, int speed, Direction startDirection,
-                         Set<Direction> allowedDirections) {
+                         Set<Direction> allowedDirections,
+                         MovementBehavior defaultMovement) {
         this.x = x;
         this.y = y;
         this.speed = speed;
         // Copy, so nobody outside can change our rules after construction.
         this.allowedDirections = EnumSet.copyOf(allowedDirections);
         this.direction = startDirection;
+        this.defaultMovement = defaultMovement;
+        this.movement = defaultMovement;
     }
 
     /** Step 4: may this object move in direction d? */
@@ -51,15 +65,31 @@ public abstract class GameObject {
     }
 
     /**
-     * What this object does on its own each tick when it is NOT selected.
-     * Every subclass must fill this in. This is the polymorphic method the
-     * model calls on every object without knowing its type.
-     *
-     * TODO (step 3): A, B and C all repeat similar "move, then bounce" logic
-     * here. Turning movement into a swappable MovementBehavior (Strategy
-     * pattern) removes that duplication.
+     * Moves this object one tick by delegating to its current strategy.
+     * The model calls this on every object without knowing its type OR which
+     * strategy it holds (polymorphism through the MovementBehavior interface).
      */
-    public abstract void update(int worldWidth, int worldHeight);
+    public void update(int worldWidth, int worldHeight) {
+        movement.move(this, worldWidth, worldHeight);
+    }
+
+    // ---------------------------------------------------------------
+    // Strategy swapping (step 3)
+    // ---------------------------------------------------------------
+
+    /** Swaps in a different movement, e.g. user control when selected. */
+    public void setMovement(MovementBehavior newMovement) {
+        this.movement = newMovement;
+    }
+
+    /** Goes back to this object's own movement, e.g. when deselected. */
+    public void restoreDefaultMovement() {
+        this.movement = defaultMovement;
+    }
+
+    public MovementBehavior getMovement() {
+        return movement;
+    }
 
     // ---------------------------------------------------------------
     // Images

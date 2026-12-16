@@ -3,26 +3,29 @@ package model;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import model.movement.UserControlledMovement;
 
 /**
  * The game world (MODEL): which objects exist, which one is selected,
  * and how one tick of the game advances.
  *
- * Step 1 lives here: the object list and the selection used to be statics.
- * Now they are ordinary private fields of ONE GameModel object, which MyMain
- * creates and hands to the view and the controller.
+ * Step 1: the object list and the selection are ordinary private fields of
+ * ONE GameModel object, which MyMain creates and hands to the view and the
+ * controller. No statics.
  *
- * Step 2 lives here too: objects never ask "am I selected?". The model knows
- * which one is selected and treats it differently in update().
+ * Step 2: objects never ask "am I selected?". The model decides.
+ *
+ * Step 3 (Strategy pattern): the selected object is not special-cased in
+ * update(). Selecting an object swaps a UserControlledMovement into it, and
+ * deselecting gives it back its own default movement.
  */
 public class GameModel {
 
     private final List<GameObject> objects = new ArrayList<>();
     private int selectedIndex = 0; // the first object is selected by default
 
-    // Directions the user is holding, in the order they were pressed
-    // (oldest first, newest last). The newest one wins: "last key pressed".
-    private List<Direction> heldDirections = List.of();
+    // ONE user-control strategy, handed to whichever object is selected.
+    private final UserControlledMovement userMovement = new UserControlledMovement();
 
     private final int width;
     private final int height;
@@ -32,8 +35,12 @@ public class GameModel {
         this.height = height;
     }
 
+    /** Adds an object. The first one added starts out selected. */
     public void addObject(GameObject o) {
         objects.add(o);
+        if (objects.size() == 1) {
+            o.setMovement(userMovement);
+        }
     }
 
     /**
@@ -52,22 +59,27 @@ public class GameModel {
         return objects.get(selectedIndex);
     }
 
-    /** TAB: select the next object, wrapping from the last back to the first. */
+    /**
+     * TAB: select the next object, wrapping from the last back to the first.
+     * This is where the strategies get swapped.
+     */
     public void selectNext() {
         if (objects.isEmpty()) {
             return;
         }
-        heldDirections = List.of(); // start the newly selected object from rest
+        getSelected().restoreDefaultMovement();  // old one: back to its own behavior
         selectedIndex = (selectedIndex + 1) % objects.size();
+        userMovement.clear();                    // new one starts from rest
+        getSelected().setMovement(userMovement); // new one: user control
     }
 
     /**
-     * Tells the model which directions the user is holding, oldest press
-     * first and newest press last. List.copyOf keeps our own copy, so the
-     * caller can't change it behind our back.
+     * Tells the model which arrow directions the user is holding, oldest
+     * press first and newest press last. Only the selected object holds the
+     * user-control strategy, so only it reacts.
      */
     public void steerSelected(List<Direction> heldOldestFirst) {
-        heldDirections = List.copyOf(heldOldestFirst);
+        userMovement.setHeldDirections(heldOldestFirst);
     }
 
     /** Convenience version for a single direction (NONE = stop). */
@@ -76,48 +88,13 @@ public class GameModel {
     }
 
     /**
-     * Advances the game by one tick.
-     * - The selected object moves from the user's input.
-     * - Every other object runs its own behavior (polymorphism: update()).
-     * Because unselected objects always fall back to update(), an object
-     * "returns to its original behavior" as soon as TAB moves on.
-     *
-     * TODO (step 3): with a Strategy, this if/else becomes "every object just
-     * calls its current movement", and TAB swaps the selected one's movement.
+     * Advances the game by one tick: every object moves using whatever
+     * strategy it currently holds. No special case for the selected one.
      */
     public void update() {
-        for (int i = 0; i < objects.size(); i++) {
-            GameObject o = objects.get(i);
-            if (i == selectedIndex) {
-                Direction d = chooseDirection(o);
-                if (d != Direction.NONE) {
-                    o.setDirection(d);
-                    GameObjectMovement.move(o, d, width, height);
-                }
-            } else {
-                o.update(width, height);
-            }
+        for (GameObject o : objects) {
+            o.update(width, height);
         }
-    }
-
-    /**
-     * "Last key pressed wins", restricted to what this object may do (step 4).
-     * Walks the held keys from NEWEST to oldest and returns the first one the
-     * object is allowed to move in.
-     *
-     * Example for Type A (up/down only): hold UP, then also press RIGHT.
-     * RIGHT is newest but not allowed, so A keeps moving UP.
-     * Release RIGHT while UP is still held -> still UP.
-     * Release UP -> nothing allowed is held -> NONE (stand still).
-     */
-    private Direction chooseDirection(GameObject o) {
-        for (int i = heldDirections.size() - 1; i >= 0; i--) {
-            Direction d = heldDirections.get(i);
-            if (o.canMove(d)) {
-                return d;
-            }
-        }
-        return Direction.NONE;
     }
 
     public int getWidth() {

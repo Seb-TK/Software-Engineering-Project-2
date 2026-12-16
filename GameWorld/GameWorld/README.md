@@ -1,4 +1,4 @@
-# Game World (CS 341 Final Project)
+# Software Engineering Project 2: Game World (CS 341 Final Project)
 
 Four animated game objects in a Swing window, built with Model-View-Controller.
 TAB moves the red highlight to the next object, and the highlighted object
@@ -22,14 +22,20 @@ src/
   app/        MyMain               creates the model, then the view and controller, and wires them together
   model/      GameModel            the object list, the selection (TAB), one tick of the game
               GameObject           abstract parent: position, speed, direction, images
-              Type_A..D_GameObject each type's own behavior in update()
+              Type_A..D_GameObject each type's speed, allowed directions, art and default movement
               GameObjectMovement   static movement helpers that keep objects on screen
               Direction            enum: UP, DOWN, LEFT, RIGHT, NONE
+  model/movement/
+              MovementBehavior     the Strategy interface: move(object, worldW, worldH)
+              BounceMovement       A and C: move, turn around at an edge
+              WanderMovement       B: move, turn clockwise at an edge or every ~1.25 s
+              StationaryMovement   D: stay put
+              UserControlledMovement  selected object: last arrow key pressed wins
   view/       GameView             draws the model and the highlight box
   controller/ GameController       game loop: TAB → select next; held arrows → model
               KeyboardInput        per-frame key state: held / pressed this frame / released
 test/
-  model/      GameModelTest, GameObjectTest   (JUnit 5)
+  model/      GameModelTest, GameObjectTest, StrategyTest   (JUnit 5)
   controller/ KeyboardInputTest
 images/       the provided sprites (unchanged)
 ```
@@ -38,12 +44,11 @@ images/       the provided sprites (unchanged)
 
 - [x] **Step 1:** no statics. The list and selection are fields of one `GameModel`, passed in by constructor.
 - [x] **Step 2:** the controller tells the model what happened, and objects never ask "am I selected?"
-- [ ] **Step 3:** movement as a swappable `MovementBehavior` (Strategy pattern)
+- [x] **Step 3:** movement as a swappable `MovementBehavior` (Strategy pattern); TAB swaps strategies
 - [x] **Step 4:** each type lists its allowed directions; user input outside them is ignored
 - [x] **Input:** last arrow key pressed wins (no diagonals); TAB detected once per press
 - [ ] **Step 5:** polish (images in the view? second pattern? final UML)
 
-Search the code for `TODO (step` to find where each remaining step plugs in.
 
 ## Known quirk in the provided art
 
