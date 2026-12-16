@@ -1,0 +1,52 @@
+# Game World (CS 341 Final Project)
+
+Four animated game objects in a Swing window, built with Model-View-Controller.
+TAB moves the red highlight to the next object, and the highlighted object
+follows the arrow keys.
+
+## Opening it in Eclipse
+
+1. File → Import → General → **Existing Projects into Workspace**
+2. Choose this `GameWorld` folder → Finish
+3. Run `src/app/MyMain.java` (right-click → Run As → Java Application)
+4. Run the tests: right-click the `test` folder → Run As → JUnit Test
+
+The program loads images from `images/` relative to the working directory,
+which in Eclipse is the project folder by default. If you see
+"Could not load images/...", check the working directory in the Run Configuration.
+
+## Layout
+
+```
+src/
+  app/        MyMain               creates the model, then the view and controller, and wires them together
+  model/      GameModel            the object list, the selection (TAB), one tick of the game
+              GameObject           abstract parent: position, speed, direction, images
+              Type_A..D_GameObject each type's own behavior in update()
+              GameObjectMovement   static movement helpers that keep objects on screen
+              Direction            enum: UP, DOWN, LEFT, RIGHT, NONE
+  view/       GameView             draws the model and the highlight box
+  controller/ GameController       game loop: TAB → select next; held arrows → model
+              KeyboardInput        per-frame key state: held / pressed this frame / released
+test/
+  model/      GameModelTest, GameObjectTest   (JUnit 5)
+  controller/ KeyboardInputTest
+images/       the provided sprites (unchanged)
+```
+
+## Design steps
+
+- [x] **Step 1:** no statics. The list and selection are fields of one `GameModel`, passed in by constructor.
+- [x] **Step 2:** the controller tells the model what happened, and objects never ask "am I selected?"
+- [ ] **Step 3:** movement as a swappable `MovementBehavior` (Strategy pattern)
+- [x] **Step 4:** each type lists its allowed directions; user input outside them is ignored
+- [x] **Input:** last arrow key pressed wins (no diagonals); TAB detected once per press
+- [ ] **Step 5:** polish (images in the view? second pattern? final UML)
+
+Search the code for `TODO (step` to find where each remaining step plugs in.
+
+## Known quirk in the provided art
+
+The provided `_Left.png` images point **right**, and the `_Right.png` images point **left**
+(up and down are correct). The Type B, C and D constructors swap them so each sprite
+faces the way it's moving.
