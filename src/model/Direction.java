@@ -7,20 +7,20 @@ public enum Direction {
     RIGHT(1, 0),
     NONE(0, 0);
 
-    private final int dx;
-    private final int dy;
+    private final int xStep;
+    private final int yStep;
 
-    Direction(int dx, int dy) {
-        this.dx = dx;
-        this.dy = dy;
+    Direction(int xStep, int yStep) {
+        this.xStep = xStep;
+        this.yStep = yStep;
     }
 
-    public int getDx() {
-        return dx;
+    public int getXStep() {
+        return xStep;
     }
 
-    public int getDy() {
-        return dy;
+    public int getYStep() {
+        return yStep;
     }
 
     public Direction opposite() {

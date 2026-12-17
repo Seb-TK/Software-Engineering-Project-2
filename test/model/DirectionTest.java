@@ -24,15 +24,15 @@ class DirectionTest {
 
     @Test
     void stepValuesMatchScreenCoordinates() {
-        assertEquals(0, Direction.UP.getDx());
-        assertEquals(-1, Direction.UP.getDy());
-        assertEquals(0, Direction.DOWN.getDx());
-        assertEquals(1, Direction.DOWN.getDy());
-        assertEquals(-1, Direction.LEFT.getDx());
-        assertEquals(0, Direction.LEFT.getDy());
-        assertEquals(1, Direction.RIGHT.getDx());
-        assertEquals(0, Direction.RIGHT.getDy());
-        assertEquals(0, Direction.NONE.getDx());
-        assertEquals(0, Direction.NONE.getDy());
+        assertEquals(0, Direction.UP.getXStep());
+        assertEquals(-1, Direction.UP.getYStep());
+        assertEquals(0, Direction.DOWN.getXStep());
+        assertEquals(1, Direction.DOWN.getYStep());
+        assertEquals(-1, Direction.LEFT.getXStep());
+        assertEquals(0, Direction.LEFT.getYStep());
+        assertEquals(1, Direction.RIGHT.getXStep());
+        assertEquals(0, Direction.RIGHT.getYStep());
+        assertEquals(0, Direction.NONE.getXStep());
+        assertEquals(0, Direction.NONE.getYStep());
     }
 }

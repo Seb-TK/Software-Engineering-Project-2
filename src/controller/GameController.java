@@ -12,10 +12,15 @@ import view.GameView;
 
 public class GameController implements ActionListener {
 
-    private static final int TICK_MS = 25;
+    private static final int FRAME_DELAY_MILLISECONDS = 25;
 
-    private static final int[] ARROW_KEYS =
-            { KeyEvent.VK_UP, KeyEvent.VK_DOWN, KeyEvent.VK_LEFT, KeyEvent.VK_RIGHT };
+    private static final int TAB_KEY = KeyEvent.VK_TAB;
+    private static final int UP_KEY = KeyEvent.VK_UP;
+    private static final int DOWN_KEY = KeyEvent.VK_DOWN;
+    private static final int LEFT_KEY = KeyEvent.VK_LEFT;
+    private static final int RIGHT_KEY = KeyEvent.VK_RIGHT;
+
+    private static final int[] ARROW_KEYS = { UP_KEY, DOWN_KEY, LEFT_KEY, RIGHT_KEY };
     private static final Direction[] ARROW_DIRECTIONS =
             { Direction.UP, Direction.DOWN, Direction.LEFT, Direction.RIGHT };
 
@@ -30,7 +35,7 @@ public class GameController implements ActionListener {
         this.model = model;
         this.view = view;
         this.input = new KeyboardInput();
-        this.timer = new Timer(TICK_MS, this);
+        this.timer = new Timer(FRAME_DELAY_MILLISECONDS, this);
 
         view.setFocusable(true);
         view.setFocusTraversalKeysEnabled(false);
@@ -45,7 +50,7 @@ public class GameController implements ActionListener {
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        if (input.wasPressedThisFrame(KeyEvent.VK_TAB)) {
+        if (input.wasPressedThisFrame(TAB_KEY)) {
             model.selectNext();
         }
 

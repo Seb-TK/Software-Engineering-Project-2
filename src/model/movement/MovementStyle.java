@@ -11,8 +11,8 @@ public abstract class MovementStyle {
         if (d == Direction.NONE) {
             return false;
         }
-        int newX = o.getX() + d.getDx() * o.getSpeed();
-        int newY = o.getY() + d.getDy() * o.getSpeed();
+        int newX = o.getX() + d.getXStep() * o.getSpeed();
+        int newY = o.getY() + d.getYStep() * o.getSpeed();
 
         int clampedX = clamp(newX, worldWidth - o.getWidth());
         int clampedY = clamp(newY, worldHeight - o.getHeight());
