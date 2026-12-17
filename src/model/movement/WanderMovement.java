@@ -2,9 +2,8 @@ package model.movement;
 
 import model.Direction;
 import model.GameObject;
-import model.GameObjectMovement;
 
-public class WanderMovement implements MovementBehavior {
+public class WanderMovement extends MovementStyle {
 
     private static final int TURN_EVERY = 50;
 
@@ -12,7 +11,7 @@ public class WanderMovement implements MovementBehavior {
 
     @Override
     public void move(GameObject o, int worldWidth, int worldHeight) {
-        boolean hitEdge = GameObjectMovement.move(o, o.getDirection(), worldWidth, worldHeight);
+        boolean hitEdge = step(o, o.getDirection(), worldWidth, worldHeight);
         ticksSinceTurn++;
         if (hitEdge || ticksSinceTurn >= TURN_EVERY) {
             o.setDirection(turnClockwise(o.getDirection()));

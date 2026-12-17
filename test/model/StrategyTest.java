@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import model.movement.BounceMovement;
-import model.movement.MovementBehavior;
+import model.movement.MovementStyle;
 import model.movement.StationaryMovement;
 import model.movement.UserControlledMovement;
 import model.movement.WanderMovement;
@@ -68,7 +68,7 @@ class StrategyTest {
 
     @Test
     void deselectedObjectGetsTheSameStrategyObjectBack() {
-        MovementBehavior bOwnMovement = b.getMovement();
+        MovementStyle bOwnMovement = b.getMovement();
         model.selectNext();
         model.selectNext();
         assertSame(bOwnMovement, b.getMovement());

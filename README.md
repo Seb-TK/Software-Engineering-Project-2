@@ -23,10 +23,9 @@ src/
   model/      GameModel            the object list, the selection (TAB), one tick of the game
               GameObject           abstract parent: position, speed, direction, images
               Type_A..D_GameObject each type's speed, allowed directions, art and default movement
-              GameObjectMovement   static movement helpers that keep objects on screen
               Direction            enum: UP, DOWN, LEFT, RIGHT, NONE
   model/movement/
-              MovementBehavior     the Strategy interface: move(object, worldW, worldH)
+              MovementStyle        abstract parent of every style: move() + protected step() helper that keeps objects on screen
               BounceMovement       A and C: move, turn around at an edge
               WanderMovement       B: move, turn clockwise at an edge or every ~1.25 s
               StationaryMovement   D: stay put
@@ -35,8 +34,8 @@ src/
   controller/ GameController       game loop: TAB → select next; held arrows → model
               KeyboardInput        per-frame key state: held / pressed this frame / released
 test/
-  model/      GameModelTest, GameObjectTest, GameObjectMovementTest, DirectionTest, StrategyTest
-  model/movement/  MovementStrategiesTest
+  model/      GameModelTest, GameObjectTest, DirectionTest, StrategyTest
+  model/movement/  MovementStrategiesTest, MovementStyleTest
   view/       GameViewTest
   controller/ GameControllerTest, KeyboardInputTest      (74 JUnit 5 tests in total)
 images/       the provided sprites (unchanged)
@@ -46,7 +45,7 @@ images/       the provided sprites (unchanged)
 
 - [x] **Step 1:** no statics. The list and selection are fields of one `GameModel`, passed in by constructor.
 - [x] **Step 2:** the controller tells the model what happened, and objects never ask "am I selected?"
-- [x] **Step 3:** movement as a swappable `MovementBehavior` (Strategy pattern); TAB swaps strategies
+- [x] **Step 3:** movement as a swappable `MovementStyle` (Strategy pattern); TAB swaps strategies
 - [x] **Step 4:** each type lists its allowed directions; user input outside them is ignored
 - [x] **Input:** last arrow key pressed wins (no diagonals); TAB detected once per press
 - [ ] **Step 5:** polish (images in the view? second pattern? final UML)

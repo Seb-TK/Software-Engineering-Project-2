@@ -19,7 +19,7 @@ class MovementStrategiesTest {
     @Test
     void bounceKeepsGoingUntilAnEdge() {
         GameObject a = new Type_A_GameObject(300, 300);
-        MovementBehavior bounce = new BounceMovement();
+        MovementStyle bounce = new BounceMovement();
         bounce.move(a, W, H);
         assertEquals(Direction.DOWN, a.getDirection());
         assertEquals(300 + a.getSpeed(), a.getY());
@@ -42,7 +42,7 @@ class MovementStrategiesTest {
     @Test
     void wanderTurnsClockwiseAfterAWhileWithoutAnEdge() {
         GameObject b = new Type_B_GameObject(0, 300);
-        MovementBehavior wander = new WanderMovement();
+        MovementStyle wander = new WanderMovement();
         for (int i = 0; i < 49; i++) {
             wander.move(b, 5000, 5000);
             assertEquals(Direction.RIGHT, b.getDirection());
@@ -54,7 +54,7 @@ class MovementStrategiesTest {
     @Test
     void wanderFollowsTheFullClockwiseCycle() {
         GameObject b = new Type_B_GameObject(400, 400);
-        MovementBehavior wander = new WanderMovement();
+        MovementStyle wander = new WanderMovement();
         Direction[] expected = { Direction.DOWN, Direction.LEFT, Direction.UP, Direction.RIGHT };
         for (Direction next : expected) {
             for (int i = 0; i < 50; i++) {
@@ -67,7 +67,7 @@ class MovementStrategiesTest {
     @Test
     void stationaryNeverMoves() {
         GameObject d = new Type_D_GameObject(300, 300);
-        MovementBehavior still = new StationaryMovement();
+        MovementStyle still = new StationaryMovement();
         for (int i = 0; i < 100; i++) {
             still.move(d, W, H);
         }

@@ -3,9 +3,8 @@ package model.movement;
 import java.util.List;
 import model.Direction;
 import model.GameObject;
-import model.GameObjectMovement;
 
-public class UserControlledMovement implements MovementBehavior {
+public class UserControlledMovement extends MovementStyle {
 
     private List<Direction> heldDirections = List.of();
 
@@ -22,7 +21,7 @@ public class UserControlledMovement implements MovementBehavior {
         Direction d = chooseDirection(o);
         if (d != Direction.NONE) {
             o.setDirection(d);
-            GameObjectMovement.move(o, d, worldWidth, worldHeight);
+            step(o, d, worldWidth, worldHeight);
         }
     }
 

@@ -12,27 +12,6 @@ class GameObjectTest {
     private static final int H = 800;
 
     @Test
-    void moveInTheMiddleDoesNotHitAnEdge() {
-        GameObject d = new Type_D_GameObject(300, 300);
-        assertFalse(GameObjectMovement.moveRight(d, W, H));
-        assertEquals(300 + d.getSpeed(), d.getX());
-    }
-
-    @Test
-    void cannotMovePastTheTopEdge() {
-        GameObject d = new Type_D_GameObject(300, 1);
-        assertTrue(GameObjectMovement.moveUp(d, W, H));
-        assertEquals(0, d.getY());
-    }
-
-    @Test
-    void cannotMovePastTheRightEdge() {
-        GameObject d = new Type_D_GameObject(W, 300);
-        GameObjectMovement.moveRight(d, W, H);
-        assertEquals(W - d.getWidth(), d.getX());
-    }
-
-    @Test
     void typeAOnlyMovesVertically() {
         GameObject a = new Type_A_GameObject(300, 300);
         for (int i = 0; i < 500; i++) {

@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.Set;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
-import model.movement.MovementBehavior;
+import model.movement.MovementStyle;
 
 public abstract class GameObject {
 
@@ -20,12 +20,12 @@ public abstract class GameObject {
     private final Map<Direction, Icon> sprites = new EnumMap<>(Direction.class);
     private Icon currentImage;
 
-    private final MovementBehavior defaultMovement;
-    private MovementBehavior movement;
+    private final MovementStyle defaultMovement;
+    private MovementStyle movement;
 
     protected GameObject(int x, int y, int speed, Direction startDirection,
                          Set<Direction> allowedDirections,
-                         MovementBehavior defaultMovement) {
+                         MovementStyle defaultMovement) {
         this.x = x;
         this.y = y;
         this.speed = speed;
@@ -43,7 +43,7 @@ public abstract class GameObject {
         movement.move(this, worldWidth, worldHeight);
     }
 
-    public void setMovement(MovementBehavior newMovement) {
+    public void setMovement(MovementStyle newMovement) {
         this.movement = newMovement;
     }
 
@@ -51,7 +51,7 @@ public abstract class GameObject {
         this.movement = defaultMovement;
     }
 
-    public MovementBehavior getMovement() {
+    public MovementStyle getMovement() {
         return movement;
     }
 
